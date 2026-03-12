@@ -1,4 +1,5 @@
 import { createHash, randomInt } from "node:crypto";
+export * from "./contextvm";
 
 export type Direction = "L" | "R";
 

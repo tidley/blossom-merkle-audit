@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsx test/smoke.test.ts && tsx test/merkle.test.ts",
+    "test": "tsx test/smoke.test.ts && tsx test/merkle.test.ts && tsx test/contextvm.test.ts",
     "agent:nip17": "node scripts/project-agent-nip17.mjs"
   },
   "dependencies": {
