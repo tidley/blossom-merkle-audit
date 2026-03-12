@@ -1,0 +1,15 @@
+
+> blossom-merkle-audit@0.1.0 agent:nip17
+> node scripts/project-agent-nip17.mjs
+
+project agent starting {
+  relay: 'wss://nip17.tomdwyer.uk',
+  npub: 'npub1z5jf78uhd68znuwwwu926th55rzd0wy8nd9clkr03cx22mwme0jqazk56h',
+  state: '/home/tom/code/sec06/blossom-merkle-audit/.agent-nip17-state.json'
+}
+replied to 2f5759825226
+replied to 2f5759825226
+replied to 2f5759825226
+replied to 2f5759825226
+replied to 2f5759825226
+replied to 2f5759825226

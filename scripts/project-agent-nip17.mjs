@@ -53,7 +53,9 @@ async function publish(ws, event) {
 
 function connect() {
   const ws = new WebSocket(RELAY);
-  const subId = `agent-${Date.now()}`;
+  let subId = `agent-${Date.now()}`;
+  let authed = false;
+  const sendReq = () => ws.send(JSON.stringify(['REQ', subId, { kinds: [1059], '#p': [pub], since: now() - 86400, limit: 200 }]));
 
   ws.onopen = async () => {
     const hello = wrapToOwner({
@@ -64,7 +66,7 @@ function connect() {
       note: 'Persistent project agent online',
     });
     await publish(ws, hello);
-    ws.send(JSON.stringify(['REQ', subId, { kinds: [1059], '#p': [pub], since: now() - 86400, limit: 200 }]));
+    sendReq();
   };
 
   ws.onmessage = async (m) => {
@@ -75,6 +77,15 @@ function connect() {
       const unsigned = { ...nip42.makeAuthEvent(RELAY, msg[1]), pubkey: pub };
       const auth = finalizeEvent(unsigned, sk);
       ws.send(JSON.stringify(['AUTH', auth]));
+      authed = true;
+      subId = `agent-${Date.now()}-a`;
+      setTimeout(() => { try { sendReq(); } catch {} }, 80);
+      return;
+    }
+
+    if (msg[0] === 'CLOSED' && authed) {
+      subId = `agent-${Date.now()}-r`;
+      setTimeout(() => { try { sendReq(); } catch {} }, 80);
       return;
     }
 
@@ -82,18 +93,21 @@ function connect() {
     const ev = msg[2];
     try {
       const inner = gift.unwrapEvent(ev, sk);
-      if (inner.pubkey !== OWNER_PUB) return;
-      const payload = JSON.parse(inner.content || '{}');
-      const text = payload?.text || payload?.msg || payload?.command || '';
-      const reply = wrapToOwner({
-        type: 'agent_reply',
-        agent: 'blossom-merkle-audit',
-        ts: now(),
-        in_reply_to: payload?.id || ev.id,
-        text: text ? `Ack: ${text}` : 'Ack: message received',
-      });
+      const senderPub = inner.pubkey;
+      let payload = null;
+      try { payload = JSON.parse(inner.content || '{}'); } catch {}
+      const text = payload?.text || payload?.msg || payload?.command || payload?.content || inner.content || '';
+      const content = `blossom-merkle-audit: ${text ? `Ack: ${text}` : 'Ack: message received'}`;
+      let reply;
+      try {
+        reply = gift.wrapEvent(sk, { publicKey: senderPub, relays: [RELAY] }, content);
+      } catch {
+        const rumor = finalizeEvent({ kind: 14, created_at: now(), tags: [], content, pubkey: pub }, sk);
+        reply = gift.wrapEvent(rumor, sk, senderPub);
+      }
       await publish(ws, reply);
-    } catch {}
+      console.log('replied to', senderPub.slice(0, 12));
+    } catch (e) { console.error('unwrap/reply error', e?.message || e); }
   };
 
   ws.onclose = () => setTimeout(connect, 2000);

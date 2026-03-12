@@ -1,0 +1,10 @@
+{
+  "project": "blossom-merkle-audit",
+  "agentLabel": "proj-blossom-merkle-audit",
+  "nostr": {
+    "relay": "wss://nip17.tomdwyer.uk",
+    "pubkey": "33a188fb34786605ff5b610c32149f8af447e6867b8e5f0abe2da020cd54203b",
+    "npub": "npub1xwsc37e50pnqtl6mvyxry9yl3t6y0e5x0w897z479kszpn25yqas5gwuaj"
+  },
+  "note": "Secret key intentionally not persisted in workspace. Regenerate per-session for now."
+}

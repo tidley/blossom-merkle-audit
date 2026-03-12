@@ -19,3 +19,7 @@ A data owner uploads a blob + commitment metadata, keeps only the Merkle root, a
 - `src/` implementation
 - `test/` verification tests
 - `scripts/project-agent-nip17.mjs` long-running project DM agent
+
+## Run demo
+
+npm run simulate-rounds -- --modes valid,late,invalid,invalid,invalid --payout 100 --ttl 10
